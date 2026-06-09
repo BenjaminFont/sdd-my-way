@@ -15,20 +15,58 @@ die rot wird, sobald Code und Absicht auseinanderlaufen.
 
 ## Voraussetzungen
 
-- [Claude Code](https://docs.claude.com/claude-code) (CLI, Desktop oder
-  IDE-Extension)
-- Dieses Repo lokal — die Skills liegen in `.claude/` und werden von
-  Claude Code **automatisch erkannt**, sobald du Claude in diesem
-  Ordner startest.
+- [Claude Code](https://docs.claude.com/claude-code) **oder**
+  [OpenCode](https://opencode.ai) — beide werden unterstützt.
+- Dieses Repo lokal. Die Workflow-Regeln und die fünf Skills sind so
+  abgelegt, dass **beide** Werkzeuge sie finden (Details unten).
 
 ```bash
 git clone git@github.com:BenjaminFont/sdd-my-way.git
 cd sdd-my-way
+```
+
+### Mit Claude Code
+
+Die Skills liegen in `.claude/skills/` und werden von Claude Code
+**automatisch erkannt**, sobald du Claude in diesem Ordner startest:
+
+```bash
 claude            # Claude Code im Repo-Ordner starten
 ```
 
 Tippe `/` und du solltest die Skills sehen: `/sdd`, `/example-mapping`,
-`/digitize-mapping`, `/gherkin-spec`, `/bind-contract`.
+`/digitize-mapping`, `/gherkin-spec`, `/bind-contract`. Die Regeln in
+`.claude/rules/` werden von Claude Code mitgeladen.
+
+### Mit OpenCode
+
+OpenCode ist anders aufgebaut als Claude Code — wichtig zu wissen:
+
+- **Skills sind keine `/slash`-Befehle.** OpenCode entdeckt Skills über
+  ein `skill`-Tool und lädt sie **bei Bedarf anhand der `description`**.
+  Du tippst also nicht `/sdd`, sondern beschreibst die Aufgabe (oder
+  nennst den Skill: *„nutze den `gherkin-spec`-Skill"*) — der Agent wählt
+  den passenden aus.
+- **Regeln** kommen aus `AGENTS.md` (im Repo-Root) plus der
+  `instructions`-Liste in `opencode.json`, die auf
+  `.claude/rules/development-workflow.md` zeigt. Beides liegt bereit.
+
+```bash
+opencode          # OpenCode im Repo-Ordner starten
+```
+
+Die Skills liegen für OpenCode in `.opencode/skills/` (native Location).
+OpenCode liest **zusätzlich** Claude-kompatible Skills aus
+`.claude/skills/` — weil die Skill-Namen über alle Orte hinweg
+**eindeutig** sein müssen, schalte die Claude-Kopie für OpenCode ab:
+
+```bash
+export OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1   # vermeidet doppelte Skill-Namen
+```
+
+> Wer nur OpenCode nutzt, kann mit `OPENCODE_DISABLE_CLAUDE_CODE=1` die
+> gesamte `.claude/`-Kompatibilität abschalten — die Regeln kommen dann
+> allein aus `AGENTS.md` + `opencode.json`.
 
 ---
 
@@ -131,6 +169,8 @@ Enforcement — drei verschiedene Aufgaben.
 ## Aufbau
 
 ```
+AGENTS.md          # Regeln-Einstieg für OpenCode (verweist auf .claude/)
+opencode.json      # lädt .claude/rules/ als OpenCode-instructions
 .claude/
 ├── skills/        # die 5 Skills (von Claude Code auto-geladen)
 │   ├── sdd/
@@ -143,7 +183,19 @@ Enforcement — drei verschiedene Aufgaben.
 │   └── how-to-write-plans.md
 └── rules/
     └── development-workflow.md   # Track-Auswahl + die BDD-Kette
+.opencode/
+└── skills/        # dieselben 5 Skills, OpenCode-Frontmatter
+    ├── sdd/
+    ├── example-mapping/
+    ├── digitize-mapping/
+    ├── gherkin-spec/
+    └── bind-contract/
 ```
+
+Die Skill-Inhalte sind in beiden Bäumen identisch; nur das Frontmatter
+unterscheidet sich (OpenCode kennt nur `name`, `description`,
+`compatibility`, `metadata`). `docs/` und `rules/` bleiben die **eine**
+Quelle — beide Skill-Sätze verweisen darauf.
 
 Die Skills sind stack-neutral; die `.feature`-Dateien und Step-
 Definitions entstehen in der Sprache deines Projekts (cucumber-js,
